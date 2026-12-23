@@ -3,7 +3,7 @@
 <p align="center">![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-green) [![CI](https://github.com/YOUR_USERNAME/minimax-tictactoe/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_USERNAME/minimax-tictactoe/actions)</p>
 
 <!-- Add a screenshot or GIF of the app: save it as docs/demo.png, then uncomment the line below -->
-<p align="center"><img src="docs/demo.png" width="800" alt="Demo"></p>
+<p align="center"><img src="demo.png" width="800" alt="Demo"></p>
 
 ## ✨ Features
 

@@ -1,6 +1,6 @@
 <h1 align="center">❌⭕ Minimax Tic-Tac-Toe</h1>
 <p align="center"><b>An unbeatable AI opponent.</b> Minimax with alpha-beta pruning, three difficulty levels, and a live view of how the AI scores each move.</p>
-<p align="center">![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-green) [![CI](https://github.com/YOUR_USERNAME/minimax-tictactoe/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR_USERNAME/minimax-tictactoe/actions)</p>
+<p align="center">![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-green) [![CI](https://github.com/akhilesh-2405/minimax-tictactoe/actions/workflows/ci.yml/badge.svg)](https://github.com/akhilesh-2405/minimax-tictactoe/actions)</p>
 
 <!-- Add a screenshot or GIF of the app: save it as docs/demo.png, then uncomment the line below -->
 <p align="center"><img src="demo.png" width="800" alt="Demo"></p>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minimax Tic-Tac-Toe</title><link rel="stylesheet" href="style.css">
+<style>
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:360px}
+.cell{aspect-ratio:1;font-size:56px;font-weight:700;border-radius:14px;padding:0;position:relative;background:#1d2336}
+.cell:disabled{opacity:1;cursor:default}.cell.X{color:var(--b)}.cell.O{color:#c4b5fd}
+.cell span{display:inline-block;animation:pop .2s ease}.cell.win{background:rgba(52,211,153,.2);border-color:var(--ok)}
+.cell small{position:absolute;right:8px;bottom:4px;font-size:12px;font-weight:500;color:var(--muted)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+#status{font-size:18px;min-height:28px;margin:0 0 14px}
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.score div{background:#1d2336;border-radius:12px;padding:12px}.score b{display:block;font-size:30px}
+table{width:100%;border-collapse:collapse;margin-top:14px}td,th{padding:6px;text-align:center;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500;font-size:13px}
+label{display:flex;align-items:center;gap:6px}
+</style></head><body>
+<header><h1>Minimax Tic-Tac-Toe</h1><p>An AI opponent using Minimax with alpha-beta pruning. On Hard, it cannot be beaten. Keys 1-9 also work.</p></header>
+<main class="grid2">
+<section class="card"><h2>Game</h2><p id="status"></p><div id="board"></div>
+ <div class="row"><select id="diff"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard" selected>Hard</option></select>
+  <select id="side"><option value="X">Play as X (first)</option><option value="O">Play as O (second)</option></select>
+  <button id="new" class="primary">New game</button>
+  <label class="muted"><input type="checkbox" id="show"> Show AI scores</label></div></section>
+<section class="grid2" style="align-content:start">
+ <div class="card"><h2>Your record</h2><div class="score"><div><b id="w">0</b>Wins</div><div><b id="l">0</b>Losses</div><div><b id="d">0</b>Draws</div></div>
+  <table id="tbl"><tr><th></th><th>Win</th><th>Loss</th><th>Draw</th></tr></table></div>
+ <div class="card"><h2>AI analysis</h2><p id="info" class="muted">The AI's search statistics appear after its first move.</p>
+  <p class="muted">Scores are from the AI's view: positive means it expects to win, negative that it expects to lose, 0 a draw.</p></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id),LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let board,human,ai,busy,over,scores={},line=[];
+const win=b=>LINES.find(([x,y,z])=>b[x]!=="-"&&b[x]===b[y]&&b[y]===b[z]);
+function render(){
+ const el=$("board");el.replaceChildren();
+ board.forEach((c,i)=>{const b=document.createElement("button");b.className="cell "+c+(line.includes(i)?" win":"");
+  b.disabled=busy||over||c!=="-";b.onclick=()=>click(i);
+  if(c!=="-"){const s=document.createElement("span");s.textContent=c;b.append(s)}
+  else if($("show").checked&&scores[i]!==undefined){const s=document.createElement("small");s.textContent=(scores[i]>0?"+":"")+scores[i];b.append(s)}
+  el.append(b)})}
+const say=t=>$("status").textContent=t;
+async function newGame(){human=$("side").value;ai=human==="X"?"O":"X";board=Array(9).fill("-");over=busy=false;line=[];scores={};render();
+ if(ai==="X"){say("AI starts…");await aiMove()}else say("Your move")}
+async function click(i){if(busy||over||board[i]!=="-")return;board[i]=human;render();if(!finish())await aiMove()}
+async function aiMove(){
+ busy=true;render();say("AI is thinking…");
+ try{
+  const[r]=await Promise.all([fetch("/api/move",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({board:board.join(""),ai,difficulty:$("diff").value})}),new Promise(r=>setTimeout(r,350))]);
+  if(!r.ok)throw 0;const d=await r.json();
+  board=d.board.split("");scores=d.scores;busy=false;
+  $("info").textContent=`Explored ${d.nodes.toLocaleString()} positions using alpha-beta pruning (difficulty: ${$("diff").value}).`;
+ }catch{busy=false;say("Could not reach the server.");render();return}
+ render();if(!finish())say("Your move")}
+function finish(){
+ const w=win(board);if(!w&&board.includes("-"))return false;
+ over=true;line=w||[];const res=!w?"draw":board[w[0]]===human?"win":"loss";
+ say({win:"You win! 🎉",loss:"The AI wins.",draw:"It's a draw."}[res]);render();record(res);return true}
+async function record(outcome){
+ const r=await fetch("/api/result",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({difficulty:$("diff").value,outcome})});
+ if(r.ok)stats(await r.json())}
+function stats(s){
+ $("w").textContent=s.total.win;$("l").textContent=s.total.loss;$("d").textContent=s.total.draw;
+ const t=$("tbl");t.querySelectorAll("tr:not(:first-child)").forEach(r=>r.remove());
+ for(const[k,v]of Object.entries(s.by_difficulty))t.insertAdjacentHTML("beforeend",`<tr><td>${k}</td><td>${v.win}</td><td>${v.loss}</td><td>${v.draw}</td></tr>`)}
+$("new").onclick=newGame;$("show").onchange=render;$("diff").onchange=newGame;$("side").onchange=newGame;
+document.onkeydown=e=>{if(/^[1-9]$/.test(e.key)&&document.activeElement.tagName!=="SELECT")click(+e.key-1)};
+fetch("/api/stats").then(r=>r.json()).then(stats);newGame();
+</script></body></html>
